@@ -1,0 +1,31 @@
+[
+  {
+    "eventId": "studio-001",
+    "placement": "square",
+    "asset": { "width": 1080, "height": 1080, "mimeType": "image/png", "bytes": 190000 },
+    "locale": "en-GB",
+    "copy": { "headline": "Make room for calm", "body": "Discover a collection designed for everyday comfort.", "cta": "Learn more" }
+  },
+  {
+    "eventId": "studio-002",
+    "placement": "portrait",
+    "asset": { "width": 1080, "height": 1080, "mimeType": "image/png", "bytes": 2400000 },
+    "locale": "fr-FR",
+    "copy": { "headline": "Un moment de calme", "body": "Découvrez notre collection. Résultats garantis.", "cta": "Shop now" }
+  },
+  {
+    "eventId": "studio-001",
+    "placement": "square",
+    "asset": { "width": 1080, "height": 1080, "mimeType": "image/png", "bytes": 190000 },
+    "locale": "en-GB",
+    "copy": { "headline": "Make room for calm", "body": "Discover a collection designed for everyday comfort.", "cta": "Learn more" }
+  },
+  { "eventId": "studio-003", "placement": "unknown", "asset": { "width": "1080" }, "locale": "xx", "copy": null },
+  {
+    "eventId": "studio-004",
+    "placement": "square",
+    "asset": { "width": 1080, "height": 1080, "mimeType": "image/jpeg", "bytes": 200000 },
+    "locale": "uk-UA",
+    "copy": { "headline": "Мить спокою", "body": "Гарантований результат", "cta": "Дізнатися більше" }
+  }
+]

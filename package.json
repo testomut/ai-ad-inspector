@@ -1,0 +1,14 @@
+{
+  "name": "ai-ad-inspector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible ad creative QA assistant",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/cli.mjs fixtures/batch.json",
+    "start": "node src/server.mjs",
+    "workflow": "node scripts/build-workflow.mjs"
+  }
+}

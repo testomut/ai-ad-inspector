@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Ad Inspector | Creative Quality Gate</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="brand"><div class="mark">AI</div><div>AD INSPECTOR<span>CREATIVE QUALITY GATE</span></div></div><div class="pill">LOCAL · SAFE DEMO</div></header>
+<main>
+<section class="hero"><p class="eyebrow">01 / CREATIVE QA</p><h1>Review before<br><em>you go live.</em></h1><p>Inspect asset metadata, localized copy and potential claims. Human review remains the final decision.</p><div class="notice">Studio demo rules only — not official advertising-platform policy.</div></section>
+<section class="workbench">
+<article class="card input"><div class="section-title"><h2>Creative brief</h2><button id="sample" class="secondary">Load sample batch</button></div><label for="manifest">JSON manifest</label><textarea id="manifest" rows="11" spellcheck="false" aria-label="JSON creative manifest"></textarea>
+<div class="upload"><label for="image">Optional local PNG/JPEG (single creative)</label><input id="image" type="file" accept="image/png,image/jpeg"><p id="fileStatus">The image stays in this browser.</p></div><div class="actions"><button id="inspect">Run inspection →</button><button id="export" class="secondary" disabled>Download report</button></div><p id="error" role="alert"></p></article>
+<article class="card report"><div class="section-title"><h2>Inspection report</h2><span class="pill">OFFLINE RULE ENGINE</span></div><div id="metrics" class="metrics"></div><div id="results" aria-live="polite"></div></article>
+</section>
+</main><footer>AI AD INSPECTOR · PORTFOLIO PROTOTYPE · Deterministic reference engine + optional LLM advisory via CLI</footer><script type="module" src="/app.mjs"></script>
+</body></html>

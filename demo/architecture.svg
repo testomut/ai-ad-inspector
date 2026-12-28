@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="180" viewBox="0 0 840 180">
+<rect width="840" height="180" rx="14" fill="#141b24"/>
+<g fill="#20303f" stroke="#5d7784"><rect x="18" y="53" width="165" height="74" rx="8"/><rect x="224" y="53" width="170" height="74" rx="8"/><rect x="435" y="53" width="170" height="74" rx="8"/><rect x="646" y="53" width="176" height="74" rx="8"/></g>
+<g fill="#e2eceb" font-size="15" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="700"><text x="100" y="82">INPUT</text><text x="309" y="82">RULE ENGINE</text><text x="520" y="82">LLM ADVISORY</text><text x="734" y="82">HUMAN REVIEW</text></g>
+<g font-size="11" font-family="system-ui,sans-serif" text-anchor="middle" fill="#a5bdc6"><text x="100" y="103">Manifest / local image</text><text x="309" y="103">Deterministic checks</text><text x="520" y="103">Optional · explicit consent</text><text x="734" y="103">Report / decision</text></g>
+<g stroke="#79e3bc" stroke-width="2" fill="none"><path d="M183 90 H220 l-7 -5 m7 5 l-7 5"/><path d="M394 90 H431 l-7 -5 m7 5 l-7 5"/><path d="M605 90 H642 l-7 -5 m7 5 l-7 5"/></g>
+</svg>

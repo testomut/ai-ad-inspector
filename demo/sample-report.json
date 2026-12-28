@@ -1,0 +1,144 @@
+{
+  "mode": "offline-deterministic",
+  "reports": [
+    {
+      "eventId": "studio-001",
+      "rulePack": "studio-demo-2026-v1",
+      "metadataSource": "declared",
+      "status": "pass",
+      "findings": [],
+      "humanApprovalRequired": true,
+      "note": "Sample rules only. A pass is not approval by any ad platform."
+    },
+    {
+      "eventId": "studio-002",
+      "rulePack": "studio-demo-2026-v1",
+      "metadataSource": "declared",
+      "status": "needs_changes",
+      "findings": [
+        {
+          "code": "FILE_SIZE",
+          "severity": "error",
+          "field": "asset.bytes",
+          "message": "Image exceeds the demo size budget: 2400000 bytes.",
+          "suggestion": "Compress to 2 MB or smaller."
+        },
+        {
+          "code": "DIMENSIONS",
+          "severity": "error",
+          "field": "asset",
+          "message": "Found 1080×1080; expected 1080×1920.",
+          "suggestion": "Resize or re-export for the chosen placement."
+        },
+        {
+          "code": "CTA_LOCALE",
+          "severity": "error",
+          "field": "copy.cta",
+          "message": "CTA does not match the sample locale vocabulary.",
+          "suggestion": "Choose: En savoir plus / Acheter"
+        },
+        {
+          "code": "CLAIM_REVIEW",
+          "severity": "review",
+          "field": "copy",
+          "message": "Potentially unsupported guarantee in copy.",
+          "suggestion": "Ask a reviewer to verify evidence or revise the claim."
+        }
+      ],
+      "humanApprovalRequired": true,
+      "note": "Sample rules only. A pass is not approval by any ad platform."
+    },
+    {
+      "eventId": "studio-001",
+      "rulePack": "studio-demo-2026-v1",
+      "status": "duplicate",
+      "findings": [
+        {
+          "code": "DUPLICATE",
+          "severity": "info",
+          "field": "eventId",
+          "message": "Same ID and payload already assessed in this batch.",
+          "suggestion": "Use the first report."
+        }
+      ],
+      "humanApprovalRequired": true,
+      "note": "Deduplication is scoped to this batch, not durable across runs."
+    },
+    {
+      "eventId": "studio-003",
+      "rulePack": "studio-demo-2026-v1",
+      "metadataSource": "declared",
+      "status": "rejected",
+      "findings": [
+        {
+          "code": "UNKNOWN_PLACEMENT",
+          "severity": "invalid",
+          "field": "placement",
+          "message": "Unknown placement.",
+          "suggestion": "Use square, portrait or landscape."
+        },
+        {
+          "code": "INVALID_METADATA",
+          "severity": "invalid",
+          "field": "asset.width",
+          "message": "Expected a positive safe integer.",
+          "suggestion": "Read actual metadata from the source file."
+        },
+        {
+          "code": "INVALID_METADATA",
+          "severity": "invalid",
+          "field": "asset.height",
+          "message": "Expected a positive safe integer.",
+          "suggestion": "Read actual metadata from the source file."
+        },
+        {
+          "code": "INVALID_METADATA",
+          "severity": "invalid",
+          "field": "asset.bytes",
+          "message": "Expected a positive safe integer.",
+          "suggestion": "Read actual metadata from the source file."
+        },
+        {
+          "code": "INVALID_MIME",
+          "severity": "invalid",
+          "field": "asset.mimeType",
+          "message": "Missing media type.",
+          "suggestion": "Supply image/png or image/jpeg."
+        },
+        {
+          "code": "LOCALE",
+          "severity": "invalid",
+          "field": "locale",
+          "message": "Unsupported locale.",
+          "suggestion": "Use en-GB, fr-FR or uk-UA."
+        },
+        {
+          "code": "INVALID_COPY",
+          "severity": "invalid",
+          "field": "copy",
+          "message": "Missing copy object.",
+          "suggestion": "Provide headline, body and CTA."
+        }
+      ],
+      "humanApprovalRequired": true,
+      "note": "Sample rules only. A pass is not approval by any ad platform."
+    },
+    {
+      "eventId": "studio-004",
+      "rulePack": "studio-demo-2026-v1",
+      "metadataSource": "declared",
+      "status": "needs_review",
+      "findings": [
+        {
+          "code": "CLAIM_REVIEW",
+          "severity": "review",
+          "field": "copy",
+          "message": "Potentially unsupported guarantee in copy.",
+          "suggestion": "Ask a reviewer to verify evidence or revise the claim."
+        }
+      ],
+      "humanApprovalRequired": true,
+      "note": "Sample rules only. A pass is not approval by any ad platform."
+    }
+  ]
+}

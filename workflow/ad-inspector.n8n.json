@@ -1,0 +1,71 @@
+{
+  "name": "AI Ad Inspector — offline fixture",
+  "active": false,
+  "nodes": [
+    {
+      "id": "08b81443-6319-4afa-9fad-3cae4bd4bd1e",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b7c09447-631d-4114-bb5f-350a66151b5d",
+      "name": "Sample creative manifests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{\"eventId\":\"studio-001\",\"placement\":\"square\",\"asset\":{\"width\":1080,\"height\":1080,\"mimeType\":\"image/png\",\"bytes\":190000},\"locale\":\"en-GB\",\"copy\":{\"headline\":\"Make room for calm\",\"body\":\"Discover a collection designed for everyday comfort.\",\"cta\":\"Learn more\"}},{\"eventId\":\"studio-002\",\"placement\":\"portrait\",\"asset\":{\"width\":1080,\"height\":1080,\"mimeType\":\"image/png\",\"bytes\":2400000},\"locale\":\"fr-FR\",\"copy\":{\"headline\":\"Un moment de calme\",\"body\":\"Découvrez notre collection. Résultats garantis.\",\"cta\":\"Shop now\"}},{\"eventId\":\"studio-001\",\"placement\":\"square\",\"asset\":{\"width\":1080,\"height\":1080,\"mimeType\":\"image/png\",\"bytes\":190000},\"locale\":\"en-GB\",\"copy\":{\"headline\":\"Make room for calm\",\"body\":\"Discover a collection designed for everyday comfort.\",\"cta\":\"Learn more\"}},{\"eventId\":\"studio-003\",\"placement\":\"unknown\",\"asset\":{\"width\":\"1080\"},\"locale\":\"xx\",\"copy\":null},{\"eventId\":\"studio-004\",\"placement\":\"square\",\"asset\":{\"width\":1080,\"height\":1080,\"mimeType\":\"image/jpeg\",\"bytes\":200000},\"locale\":\"uk-UA\",\"copy\":{\"headline\":\"Мить спокою\",\"body\":\"Гарантований результат\",\"cta\":\"Дізнатися більше\"}}].map(json => ({json}));"
+      }
+    },
+    {
+      "id": "d143ba6e-c2ba-4018-920e-d1ebc785400d",
+      "name": "Inspect creative batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "jsCode": "/**\n * Deterministic reference rules. These are illustrative, not platform policy.\n * No external writes, no external calls. Manifest metadata is declarative.\n */\nconst RULE_PACK = Object.freeze({\n  id: 'studio-demo-2026-v1',\n  label: 'Illustrative studio rules (not official ad-platform requirements)',\n  placements: {\n    square: { width: 1080, height: 1080 },\n    portrait: { width: 1080, height: 1920 },\n    landscape: { width: 1200, height: 628 }\n  },\n  mimeTypes: ['image/png', 'image/jpeg'],\n  maxBytes: 2_000_000,\n  titleLimit: 40,\n  bodyLimit: 125,\n  supportedLocales: ['en-GB', 'fr-FR', 'uk-UA'],\n  ctas: {\n    'en-GB': ['Learn more', 'Shop now'],\n    'fr-FR': ['En savoir plus', 'Acheter'],\n    'uk-UA': ['Дізнатися більше', 'Купити']\n  },\n  reviewPatterns: ['guaranteed results', '100% guaranteed', 'résultats garantis', 'гарантований результат']\n});\n\nfunction validText(value, max) {\n  return typeof value === 'string' && value.trim().length > 0 && value.length <= max;\n}\nfunction countChars(value) { return Array.from(value).length; }\nfunction canonical(value) {\n  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';\n  if (value !== null && typeof value === 'object')\n    return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + canonical(value[k])).join(',') + '}';\n  return JSON.stringify(value);\n}\n\nfunction inspectCreative(event) {\n  const findings = [];\n  const add = (code, severity, field, message, suggestion) =>\n    findings.push({ code, severity, field, message, suggestion });\n  const result = () => ({\n    eventId: event?.eventId ?? null,\n    rulePack: RULE_PACK.id,\n    metadataSource: event?.metadataSource === 'browser-decoded' ? 'browser-decoded' : 'declared',\n    status: findings.some(f => f.severity === 'invalid') ? 'rejected' :\n      findings.some(f => f.severity === 'error') ? 'needs_changes' :\n      findings.some(f => f.severity === 'review') ? 'needs_review' : 'pass',\n    findings,\n    humanApprovalRequired: true,\n    note: 'Sample rules only. A pass is not approval by any ad platform.'\n  });\n  if (!event || typeof event !== 'object' || Array.isArray(event)) {\n    add('INVALID_EVENT', 'invalid', '$', 'Expected a creative object.', 'Submit one JSON object.');\n    return result();\n  }\n  if (!validText(event.eventId, 120)) add('INVALID_ID', 'invalid', 'eventId', 'Missing or invalid event ID.', 'Supply a non-empty eventId (up to 120 characters).');\n  if (typeof event.placement !== 'string' || !Object.hasOwn(RULE_PACK.placements, event.placement))\n    add('UNKNOWN_PLACEMENT', 'invalid', 'placement', 'Unknown placement.', 'Use square, portrait or landscape.');\n  const asset = event.asset;\n  if (!asset || typeof asset !== 'object' || Array.isArray(asset)) {\n    add('INVALID_ASSET', 'invalid', 'asset', 'Missing asset metadata.', 'Supply width, height, bytes, mimeType.');\n  } else {\n    for (const field of ['width', 'height', 'bytes']) {\n      if (!Number.isSafeInteger(asset[field]) || asset[field] <= 0)\n        add('INVALID_METADATA', 'invalid', 'asset.' + field, 'Expected a positive safe integer.', 'Read actual metadata from the source file.');\n    }\n    if (!validText(asset.mimeType, 100)) add('INVALID_MIME', 'invalid', 'asset.mimeType', 'Missing media type.', 'Supply image/png or image/jpeg.');\n    else if (!RULE_PACK.mimeTypes.includes(asset.mimeType)) add('MIME', 'error', 'asset.mimeType', 'Unsupported format: ' + asset.mimeType, 'Export a PNG or JPEG.');\n    if (Number.isSafeInteger(asset.bytes) && asset.bytes > RULE_PACK.maxBytes)\n      add('FILE_SIZE', 'error', 'asset.bytes', 'Image exceeds the demo size budget: ' + asset.bytes + ' bytes.', 'Compress to 2 MB or smaller.');\n    const size = Object.hasOwn(RULE_PACK.placements, event.placement) ? RULE_PACK.placements[event.placement] : null;\n    if (size && Number.isSafeInteger(asset.width) && Number.isSafeInteger(asset.height) &&\n      (asset.width !== size.width || asset.height !== size.height))\n      add('DIMENSIONS', 'error', 'asset', 'Found ' + asset.width + '×' + asset.height + '; expected ' + size.width + '×' + size.height + '.', 'Resize or re-export for the chosen placement.');\n  }\n  if (!validText(event.locale, 30) || !RULE_PACK.supportedLocales.includes(event.locale)) {\n    add('LOCALE', 'invalid', 'locale', 'Unsupported locale.', 'Use en-GB, fr-FR or uk-UA.');\n  }\n  const copy = event.copy;\n  if (!copy || typeof copy !== 'object' || Array.isArray(copy)) {\n    add('INVALID_COPY', 'invalid', 'copy', 'Missing copy object.', 'Provide headline, body and CTA.');\n  } else {\n    for (const field of ['headline', 'body', 'cta']) {\n      if (!validText(copy[field], 5000)) add('INVALID_COPY_FIELD', 'invalid', 'copy.' + field, 'Expected non-empty text (up to 5000 UTF-16 units).', 'Supply short localized copy.');\n    }\n    for (const [field, max] of [['headline', RULE_PACK.titleLimit], ['body', RULE_PACK.bodyLimit]]) {\n      if (typeof copy[field] === 'string' && countChars(copy[field]) > max)\n        add('COPY_LENGTH', 'error', 'copy.' + field, countChars(copy[field]) + ' characters; demo limit is ' + max + '.', 'Shorten the copy.');\n    }\n    if (Object.hasOwn(RULE_PACK.ctas, event.locale) && typeof copy.cta === 'string' && !RULE_PACK.ctas[event.locale].includes(copy.cta))\n      add('CTA_LOCALE', 'error', 'copy.cta', 'CTA does not match the sample locale vocabulary.', 'Choose: ' + RULE_PACK.ctas[event.locale].join(' / '));\n    let full = [copy.headline, copy.body, copy.cta].filter(v => typeof v === 'string').join(' ').toLowerCase();\n    if (RULE_PACK.reviewPatterns.some(p => full.includes(p)))\n      add('CLAIM_REVIEW', 'review', 'copy', 'Potentially unsupported guarantee in copy.', 'Ask a reviewer to verify evidence or revise the claim.');\n    if (event.locale === 'uk-UA' && full.trim() && !/[А-Яа-яІіЇїЄєҐґ]/u.test(full))\n      add('SCRIPT_CHECK', 'review', 'copy', 'No Cyrillic text detected in Ukrainian copy.', 'Review translation manually; this is only a script heuristic.');\n  }\n  return result();\n}\n\nfunction inspectBatch(events) {\n  if (!Array.isArray(events)) throw new TypeError('Expected an array of events.');\n  if (events.length > 1000) throw new RangeError('At most 1000 events per batch.');\n  const seen = new Map();\n  return events.map(event => {\n    const inspected = inspectCreative(event);\n    if (!validText(event?.eventId, 120)) return inspected;\n    const key = canonical(event);\n    if (seen.has(event.eventId)) {\n      const conflict = seen.get(event.eventId) !== key;\n      return { eventId: event.eventId, rulePack: RULE_PACK.id, status: conflict ? 'duplicate_conflict' : 'duplicate',\n        findings: [{ code: conflict ? 'ID_CONFLICT' : 'DUPLICATE', severity: conflict ? 'error' : 'info',\n          field: 'eventId', message: conflict ? 'Same ID with a different payload.' : 'Same ID and payload already assessed in this batch.',\n          suggestion: conflict ? 'Use a fresh ID for the edited creative.' : 'Use the first report.' }],\n        humanApprovalRequired: true, note: 'Deduplication is scoped to this batch, not durable across runs.' };\n    }\n    seen.set(event.eventId, key);\n    return inspected;\n  });\n}\n\nreturn inspectBatch($input.all().map(item => item.json)).map(json => ({json}));"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sample creative manifests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample creative manifests": {
+      "main": [
+        [
+          {
+            "node": "Inspect creative batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
