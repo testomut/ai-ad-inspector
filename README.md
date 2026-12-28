@@ -1,5 +1,7 @@
 # AI Ad Inspector
 
+[![Tests](https://github.com/testomut/ai-ad-inspector/actions/workflows/test.yml/badge.svg)](https://github.com/testomut/ai-ad-inspector/actions/workflows/test.yml)
+
 A portfolio prototype for creative QA: validate ad image metadata, placement, copy and localization; highlight potential unsupported claims; export an actionable report. Designed to make high-volume creative production more reviewable, not to decide what may be published.
 
 ![Architecture: manifest or local image → rules → optional LLM advisory → human review](demo/architecture.svg)
@@ -62,7 +64,7 @@ The embedded Code node was executed in an isolated Node.js VM test for fixture p
 
 New AI-assisted personal prototype, not a claim of commercial advertising experience. All sample copy, rules and manifests are fictional. No actual ads were launched, paid APIs called, or client accounts connected.
 
-Architecture: core deterministic checks shared by CLI, dashboard and generated n8n workflow; LLM adapter isolated from core; human review required. Unit tests cover valid and malformed input, conflicting/exact duplicates, localized CTA, dimensions, limits, CLI behavior, mock LLM schema validation, and exact n8n Code node fixture parity. CI is configured for GitHub Actions but has not been run on GitHub.
+Architecture: core deterministic checks shared by CLI, dashboard and generated n8n workflow; LLM adapter isolated from core; human review required. Unit tests cover valid and malformed input, conflicting/exact duplicates, localized CTA, dimensions, limits, CLI behavior, mock LLM schema validation, and exact n8n Code node fixture parity. GitHub Actions runs the workflow generator and the test suite on every push and pull request.
 
 ## Browser smoke check
 
